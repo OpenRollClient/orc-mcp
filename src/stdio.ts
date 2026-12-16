@@ -1,51 +1,82 @@
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
-  CallToolRequestSchema,
-  CallToolResultSchema,
-  ListToolsRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
-
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import {
+  Server,
+  SUPPORTED_PROTOCOL_VERSIONS,
+} from "@modelcontextprotocol/server";
+import {
+  serveStdio,
+  StdioServerTransport,
+} from "@modelcontextprotocol/server/stdio";
 import { SERVER_ID, SERVER_OPTIONS } from "./tools.js";
 
-export async function startStdioProxy(port: number, token: string): Promise<void> {
-  const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
-    requestInit: { headers: { Authorization: `Bearer ${token}` }, redirect: "error" },
-  });
-  const adapter: Transport = {
-    start: () => transport.start(),
-    send: (message, options) => transport.send(message, options),
-    close: () => transport.close(),
-    setProtocolVersion: (version) => transport.setProtocolVersion(version),
-  };
-  transport.onmessage = (message) => adapter.onmessage?.(message);
-  transport.onerror = (error) => adapter.onerror?.(error);
-  transport.onclose = () => adapter.onclose?.();
-  const broker = new Client(SERVER_ID);
-  await broker.connect(adapter, { timeout: 5_000 });
+const MODERN = "2026-07-28";
 
-  const server = new Server(SERVER_ID, SERVER_OPTIONS);
-  server.setRequestHandler(ListToolsRequestSchema, ({ params }, { signal }) => broker.listTools(params, { signal }));
-  server.setRequestHandler(CallToolRequestSchema, ({ params }, { signal }) =>
-    broker.callTool(params, CallToolResultSchema, { signal }),
-  );
-
-  const onEnd = () => {
-    void server.close();
-  };
-  server.onclose = () => {
-    process.stdin.off("end", onEnd);
-    void transport
-      .terminateSession()
-      .catch(() => undefined)
-      .finally(() => {
-        void broker.close();
+export async function startStdioProxy(
+  port: number,
+  token: string,
+): Promise<void> {
+  serveStdio(
+    ({ era }) => {
+      const server = new Server(SERVER_ID, {
+        ...SERVER_OPTIONS,
+        supportedProtocolVersions: [MODERN, ...SUPPORTED_PROTOCOL_VERSIONS],
+        instructions:
+          SERVER_OPTIONS.instructions +
+          " For modern calls include targetId and attachment returned by orc_attach.",
       });
-  };
-  process.stdin.once("end", onEnd);
-  await server.connect(new StdioServerTransport(process.stdin, process.stdout, { maxBufferSize: 65_536 }));
+      let connection: Promise<Client> | undefined;
+      let active: StreamableHTTPClientTransport | undefined;
+      async function connect(modern: boolean) {
+        const client = new Client(SERVER_ID, {
+          versionNegotiation: { mode: modern ? { pin: MODERN } : "legacy" },
+        });
+        const transport = new StreamableHTTPClientTransport(
+          new URL(`http://127.0.0.1:${port}/mcp`),
+          {
+            requestInit: {
+              headers: { Authorization: `Bearer ${token}` },
+              redirect: "error",
+            },
+          },
+        );
+        try {
+          await client.connect(transport, { timeout: 5000 });
+          active = transport;
+          return client;
+        } catch (error) {
+          await client.close();
+          connection = undefined;
+          throw error;
+        }
+      }
+      function broker() {
+        return (connection ??= connect(era === "modern"));
+      }
+      server.setRequestHandler("tools/list", async ({ params }, ctx) =>
+        (await broker()).listTools(params, { signal: ctx.mcpReq.signal }),
+      );
+      server.setRequestHandler("tools/call", async ({ params }, ctx) =>
+        (await broker()).callTool(params, { signal: ctx.mcpReq.signal }),
+      );
+
+      server.onclose = () => {
+        void connection
+          ?.then(async (client) => {
+            if (active?.sessionId)
+              await active.terminateSession().catch(() => undefined);
+            await client.close();
+          })
+          .catch(() => undefined);
+      };
+      return server;
+    },
+    {
+      transport: new StdioServerTransport(process.stdin, process.stdout, {
+        maxBufferSize: 65536,
+      }),
+    },
+  );
 }
