@@ -21,7 +21,7 @@
 <section id="compat"><small>Before you start</small><h2>Compatibility</h2>
 <p>OpenRollClient MCP 0.2.0 supports <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">MCP 2026-07-28</a> and legacy <strong>2025-11-25</strong> over both stdio and Streamable HTTP. Use a local client and a game build with MCP access. Live acceptance with a real Steam build and a separate Chrome board is pending.</p>
 <p>Keep the broker on loopback and your pairing token private. Hosted assistants cannot reach it directly.</p></section><section id="start"><small>Source quickstart</small><h2>Start the local broker</h2>
-<p>Find source archives on <a href="https://github.com/OpenRollClient/orc-mcp/releases">GitHub Releases</a> or clone the repository below. npm availability is unverified.</p><p>Install <a href="https://bun.sh">Bun</a> 1.4.5 and Git. Run these commands in a terminal. The last command prints a private token for your own device.</p>
+<p>With Bun 1.4.5 installed, get the packaged CLI directly from <a href="https://github.com/OpenRollClient/orc-mcp/releases/tag/v0.2.0">GitHub Releases</a>.</p><pre><code>npm install -g https://github.com/OpenRollClient/orc-mcp/releases/download/v0.2.0/openrollclient-mcp-0.2.0.tgz</code></pre><p>Alternatively, build from source.</p><p>Install <a href="https://bun.sh">Bun</a> 1.4.5 and Git. Run these commands in a terminal. The last command prints a private token for your own device.</p>
 <pre><code>git clone https://github.com/OpenRollClient/orc-mcp.git
 cd orc-mcp
 bun install --frozen-lockfile
@@ -51,4 +51,3 @@ bun dist/src/cli.js token</code></pre>
 <dt>orc_targets</dt><dd>List paired games.</dd><dt>orc_attach</dt><dd>Select a game by target ID.</dd><dt>orc_status</dt><dd>Inspect visible game context.</dd><dt>orc_commands</dt><dd>Check permitted commands for this game.</dd><dt>orc_execute</dt><dd>Submit a command for the game to evaluate.</dd><dt>orc_proposal_status</dt><dd>Check the player's decision.</dd></dl>
 <p>Optional Chrome discovery adds <code>orc_browser_pages</code> and <code>orc_browser_open</code>. See the <a href="https://github.com/OpenRollClient/orc-mcp#readme">package guide</a> for configuration.</p></section></article></div></main>
 <footer>OpenRollClient · MCP developer preview <a href="https://github.com/OpenRollClient/orc-mcp/issues">Report an issue ↗</a></footer></body></html>
-

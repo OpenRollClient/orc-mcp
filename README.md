@@ -8,7 +8,7 @@ Connect an MCP harness to the Core command dispatcher in a paired Steam game or 
 
 Version 0.2.0 supports [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle) and legacy initialization through 2025-11-25 over stdio and Streamable HTTP. Full live Steam and Chrome acceptance and formal conformance remain pending.
 
-Install with `npm install -g @openrollclient/mcp` on a machine with Bun 1.4.5, or use the source instructions below. For stdio run `orc-mcp` with the token supplied privately in the client environment.
+Install with `npm install -g https://github.com/OpenRollClient/orc-mcp/releases/download/v0.2.0/openrollclient-mcp-0.2.0.tgz` on a machine with Bun 1.4.5, or use the source instructions below. For stdio run `orc-mcp` with the token supplied privately in the client environment.
 
 Modern clients may discover or call tools directly. Use `orc_targets`, then `orc_attach` with the selected targetId. Send the same targetId and returned attachment on every status, commands, execute and proposal-status call. Reattach after changing boards or restarting the broker. Keep the same requestId for a retry of the same operation only. Legacy clients retain their selection per session.
 
