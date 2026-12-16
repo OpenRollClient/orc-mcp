@@ -21,3 +21,4 @@ for (const block of document.querySelectorAll('pre')) {
   }
   block.append(copy)
 }
+document.getElementById('http').hidden = true
