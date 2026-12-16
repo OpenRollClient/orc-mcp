@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "OpenRollClient MCP",
+  "description": "Pair the current OpenRollClient tab with the local ORC MCP launcher.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://openrollclient.com/*"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_popup": "popup.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src ws://127.0.0.1:23176"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "@openrollclient/mcp",
+  "version": "0.1.0",
+  "description": "Connect an MCP harness to a running OpenRollClient game.",
+  "packageManager": "bun@1.4.5",
+  "bin": {
+    "orc-mcp": "./dist/src/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "dist/browser",
+    "browser-dist/content.js",
+    "browser-dist/manifest.json",
+    "browser-dist/popup.css",
+    "browser-dist/popup.html",
+    "browser-dist/popup.js",
+    "browser-dist/worker.js"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run --bun tsc -p tsconfig.json",
+    "prepack": "bun run build && bun run build:browser",
+    "typecheck": "bun run --bun tsc -p tsconfig.json --noEmit",
+    "test": "bun test",
+    "build:browser": "bun browser/build.ts",
+    "test:e2e": "bun test tests/e2e/routing.test.ts",
+    "test:e2e:live": "bun run tests/e2e/live.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.3",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "bun": "1.4.5"
+  },
+  "homepage": "https://openrollclient.github.io/orc-mcp/",
+  "repository": "github:OpenRollClient/orc-mcp"
+}

@@ -1,0 +1,39 @@
+html {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  min-inline-size: 18rem;
+  margin: 0;
+}
+
+main,
+form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+main {
+  padding: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.5rem;
+}
+
+[hidden] {
+  display: none;
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORC MCP • OpenRollClient</title>
+<meta name="description" content="Connect a local MCP client to a running OpenRollClient game. Install the broker, pair a game and try a confirmed dice roll.">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head>
+<body><header><a href="./"><b>⬡</b> OpenRollClient <span>/ MCP</span></a><nav><a href="#tools">Tools</a><a href="https://github.com/OpenRollClient/orc-mcp">GitHub ↗</a></nav></header>
+<main><section class="hero"><div><small>DEVELOPER PREVIEW &nbsp; / &nbsp; 0.1.0</small>
+<h1>Bring your AI<br>to the table.</h1><p>Connect an MCP client to a game you choose in Steam or Chrome. Ask for a roll and confirm it inside OpenRollClient.</p>
+<a class="action" href="#start">Set up locally ↓</a> <a href="#compat">Compatibility</a></div>
+<figure><svg viewBox="0 0 360 310" role="img" aria-label="A twenty-sided die with a glowing violet face">
+<defs><linearGradient id="f" x2=".5" y2="1"><stop stop-color="#b79cff"/><stop offset="1" stop-color="#6237c6"/></linearGradient></defs>
+<g fill="none" stroke="#60558e"><circle cx="180" cy="154" r="148" stroke-dasharray="1 7"/><circle cx="180" cy="154" r="135"/>
+<path d="M8 154H352M180 0V308" stroke-dasharray="2 5"/></g>
+<g stroke="#cec0ff" stroke-width="1.4" stroke-linejoin="round">
+<path d="M180 30 290 91 290 216 180 278 70 216 70 91Z" fill="#2b2060"/>
+<path d="M70 91 180 30 290 91 180 85Z" fill="#7958d1"/>
+<path d="M70 91 180 85 108 207Z" fill="#5134a4"/>
+<path d="M290 91 180 85 252 207Z" fill="#9277ee"/>
+<path d="M70 216 108 207 180 278 252 207 290 216M180 278V207" fill="#513498"/>
+<path d="M180 85 108 207 252 207Z" fill="url(#f)"/></g>
+<text x="180" y="184" text-anchor="middle" fill="white" font-family="Georgia,serif" font-size="44">20</text></svg></figure></section>
+<section id="compat"><small>BEFORE YOU START</small><h2>Choose a compatible client</h2>
+<p>This preview uses the MCP <strong>2025-11-25</strong> handshake. Use a local client with stdio or Streamable HTTP and a game build that includes MCP access. Modern-only <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle">2026-07-28</a> clients are not yet supported. A full live Steam and browser test is pending.</p>
+<p>Hosted assistants cannot reach your local broker directly. This site serves documentation only. Keep the broker on loopback and your pairing token private.</p></section>
+<section id="start"><small>QUICKSTART</small><h2>Start the local broker</h2>
+<p>Install <a href="https://bun.sh">Bun</a> 1.4.5 and Git. Run these commands in a terminal. The last command prints a private token for your own device.</p>
+<pre><code>git clone https://github.com/OpenRollClient/orc-mcp.git
+cd orc-mcp
+bun install --frozen-lockfile
+bun run build
+bun run build:browser
+bun dist/src/cli.js token</code></pre>
+<p>Set <code>ORC_MCP_TOKEN</code> to that value in the broker environment using your local secret manager. Start the broker and leave it running.</p>
+<pre><code>bun dist/src/cli.js serve</code></pre>
+<h2>Connect your client</h2>
+<div class="buttons"><button data-panel="stdio" aria-pressed="true">stdio</button><button data-panel="http" aria-pressed="false">Streamable HTTP</button></div>
+<div id="stdio"><p>Use an absolute path to your built CLI. Provide the same token through the client's private environment. Adapt this example to your client's configuration format.</p>
+<pre><code>{
+  "mcpServers": {
+    "orc": {
+      "command": "bun",
+      "args": ["/absolute/path/orc-mcp/dist/src/cli.js"]
+    }
+  }
+}</code></pre></div>
+<div id="http" hidden><p>Set your client's Streamable HTTP URL below. Configure bearer authentication using the same token in the client's secret settings.</p><pre><code>http://127.0.0.1:23176/mcp</code></pre></div>
+<h2>Pair a game</h2>
+<p>Open <strong>Settings → Advanced Extra → MCP access</strong> in a compatible game.</p><dl><dt>Steam</dt><dd>Enter the broker token in the game and enable MCP access.</dd><dt>Chrome</dt><dd>Load <code>browser-dist</code> as an unpacked extension. Enable MCP access in the ORC tab, then enter the token in the extension popup and select <strong>Pair this tab</strong>.</dd></dl>
+<h2>Try one roll</h2><blockquote>List my paired games. Ask which one to use, show its board, then propose /roll 1d20 and wait for my confirmation.</blockquote>
+<p>Check the board and approve the proposal in the game. If you change boards, select the target again.</p></section>
+<section id="tools"><small>TOOL REFERENCE</small><h2>From discovery to confirmation</h2><dl>
+<dt>orc_targets</dt><dd>List paired games.</dd><dt>orc_attach</dt><dd>Select a game by target ID.</dd><dt>orc_status</dt><dd>Inspect visible game context.</dd><dt>orc_commands</dt><dd>Check permitted commands for this game.</dd><dt>orc_execute</dt><dd>Submit a command for the game to evaluate.</dd><dt>orc_proposal_status</dt><dd>Check the player's decision.</dd></dl>
+<p>Optional Chrome discovery adds <code>orc_browser_pages</code> and <code>orc_browser_open</code>. See the <a href="https://github.com/OpenRollClient/orc-mcp#readme">package guide</a> for configuration.</p></section></main>
+<footer>OpenRollClient · MCP developer preview <a href="https://github.com/OpenRollClient/orc-mcp/issues">Report an issue ↗</a></footer></body></html>

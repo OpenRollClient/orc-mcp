@@ -1,0 +1,7 @@
+node_modules/
+dist/
+browser-dist/
+browser-dist-dev/
+.env*
+*.tgz
+*.log

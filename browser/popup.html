@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>OpenRollClient MCP</title>
+  <link rel="stylesheet" href="popup.css" />
+  <main>
+    <h1>OpenRollClient MCP</h1>
+    <form>
+      <label for="token">Launcher pairing token</label>
+      <input id="token" type="password" minlength="32" maxlength="256" autocomplete="off" required />
+      <button type="submit">Pair this tab</button>
+    </form>
+    <button id="disconnect" type="button" hidden>Disconnect</button>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="popup.js"></script>
+</html>
