@@ -12,8 +12,9 @@
 <small>Developer preview &nbsp; · &nbsp; v0.2.0</small>
 <h1>OpenRollClient<br>MCP</h1>
 <p>Connect your assistant to a running game. Choose the board, ask for a roll and confirm it inside OpenRollClient.</p>
-<div class="actions"><a class="action" href="#start">Set up locally ↓</a><a class="secondary" href="https://github.com/OpenRollClient/orc-mcp/releases">GitHub releases ↗</a></div>
+<div class="actions"><a class="action" href="#start">Set up MCP ↓</a><a class="secondary" href="https://github.com/OpenRollClient/orc-mcp/releases">GitHub releases ↗</a></div>
 </section>
+<blockquote><strong>For scripts and AI assistants with shell access, we recommend the direct ORC CLI.</strong> This headless CLI is still a local prototype and has no public release. MCP is optional. Use the <code>orc-mcp</code> broker below for tools that interact with a paired game.</blockquote>
 <div class="layout">
 <aside><nav aria-label="Guide"><small>On this page</small>
 <a href="#compat">Compatibility</a><a href="#start">Start the broker</a><a href="#connect">Connect a client</a><a href="#pair">Pair a game</a><a href="#roll">Try one roll</a><a href="#tools">Tool reference</a></nav></aside>
@@ -21,7 +22,7 @@
 <section id="compat"><small>Before you start</small><h2>Compatibility</h2>
 <p>OpenRollClient MCP 0.2.0 supports <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">MCP 2026-07-28</a> and legacy <strong>2025-11-25</strong> over both stdio and Streamable HTTP. Use a local client and a game build with MCP access. Live acceptance with a real Steam build and a separate Chrome board is pending.</p>
 <p>Keep the broker on loopback and your pairing token private. Hosted assistants cannot reach it directly.</p></section><section id="start"><small>Source quickstart</small><h2>Start the local broker</h2>
-<p>With Bun 1.4.5 installed, get the packaged CLI directly from <a href="https://github.com/OpenRollClient/orc-mcp/releases/tag/v0.2.0">GitHub Releases</a>.</p><pre><code>npm install -g https://github.com/OpenRollClient/orc-mcp/releases/download/v0.2.0/openrollclient-mcp-0.2.0.tgz</code></pre><p>Alternatively, build from source.</p><p>Install <a href="https://bun.sh">Bun</a> 1.4.5 and Git. Run these commands in a terminal. The last command prints a private token for your own device.</p>
+<p>With Bun 1.4.5 installed, get the packaged <code>orc-mcp</code> broker from <a href="https://github.com/OpenRollClient/orc-mcp/releases/tag/v0.2.0">GitHub Releases</a>.</p><pre><code>npm install -g https://github.com/OpenRollClient/orc-mcp/releases/download/v0.2.0/openrollclient-mcp-0.2.0.tgz</code></pre><p>Alternatively, build from source.</p><p>Install <a href="https://bun.sh">Bun</a> 1.4.5 and Git. Run these commands in a terminal. The last command prints a private token for your own device.</p>
 <pre><code>git clone https://github.com/OpenRollClient/orc-mcp.git
 cd orc-mcp
 bun install --frozen-lockfile
