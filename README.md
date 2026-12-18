@@ -8,11 +8,11 @@ Connect an MCP harness to the Core command dispatcher in a paired Steam game or 
 
 Version 0.2.0 supports [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle) and legacy initialization through 2025-11-25 over stdio and Streamable HTTP. Full live Steam and Chrome acceptance and formal conformance remain pending.
 
-Install with `npm install -g @openrollclient/mcp` on a machine with Bun 1.4.5, or use the source instructions below. For stdio run `orc-mcp` with the token supplied privately in the client environment.
+With Bun 1.4.5, run `bun add @openrollclient/mcp` in a dedicated folder. Run `bun run orc-mcp --help` there to check the installation. For stdio, launch `bun run orc-mcp` in that folder and supply the token privately through the client environment.
 
 Modern clients may discover or call tools directly. Use `orc_targets`, then `orc_attach` with the selected targetId. Send the same targetId and returned attachment on every status, commands, execute and proposal-status call. Reattach after changing boards or restarting the broker. Keep the same requestId for a retry of the same operation only. Legacy clients retain their selection per session.
 
-Build from this repository with Bun 1.4.5. From source, replace the executable name `orc-mcp` below with `bun dist/src/cli.js`.
+Build from this repository with Bun 1.4.5. From source, replace `bun run orc-mcp` below with `bun dist/src/cli.js`.
 
 ```sh
 bun install --frozen-lockfile
@@ -21,13 +21,19 @@ bun run build:browser
 bun dist/src/cli.js --help
 ```
 
-Generate a secret with `orc-mcp token`. Set `ORC_MCP_TOKEN` in the broker and local MCP client's environment, then run `orc-mcp serve`. Use the same secret to pair each selected game through ORC. The Steam and Chrome adapters use port `23176`. Use `ORC_MCP_PORT` when running isolated broker tests.
+Generate a secret with `bun run orc-mcp token`. Set `ORC_MCP_TOKEN` in the broker and local MCP client's environment, then run `bun run orc-mcp serve`. Use the same secret to pair each selected game through ORC. The Steam and Chrome adapters use port `23176`. Use `ORC_MCP_PORT` when running isolated broker tests.
 
-Configure a local harness either to launch `orc-mcp` over stdio or to connect to `http://127.0.0.1:23176/mcp` over Streamable HTTP with the broker's bearer token. Each client has its own attachment. Give the harness the surface or board you want to use when several games are open.
+Configure a local harness either to launch `bun run orc-mcp` over stdio or to connect to `http://127.0.0.1:23176/mcp` over Streamable HTTP with the broker's bearer token. Each client has its own attachment. Give the harness the surface or board you want to use when several games are open.
 
 In a Steam build that includes the bridge, open Settings → Advanced Extra → MCP access. Enter the broker's pairing token and choose **Enable MCP access**. Keep the game open on the board you want the harness to use.
 
-Chrome pairing uses the ORC browser extension shipped with the package. Load `node_modules/@openrollclient/mcp/browser-dist` as an unpacked extension. In the already-open ORC tab, go to Settings → Advanced Extra → MCP access and choose **Enable MCP access**. Enter the broker's token in the extension popup and choose **Pair this tab**.
+Chrome pairing uses the ORC browser extension shipped with the package. For a registry install, run this in the installation folder and load the printed folder as an unpacked extension.
+
+```sh
+bun -e "console.log(Bun.fileURLToPath(new URL('../../browser-dist/', import.meta.resolve('@openrollclient/mcp'))))"
+```
+
+In the already-open ORC tab, go to Settings → Advanced Extra → MCP access and choose **Enable MCP access**. Enter the broker's token in the extension popup and choose **Pair this tab**.
 
 When working from source, run `bun run build:browser` in the package directory and load the generated `browser-dist` folder. For a local development build, run `bun run build:browser --dev-origin http://localhost:5173` and load `browser-dist-dev`.
 

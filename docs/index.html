@@ -21,30 +21,37 @@
 <article>
 <section id="compat"><small>Before you start</small><h2>Compatibility</h2>
 <p>OpenRollClient MCP 0.2.0 supports <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">MCP 2026-07-28</a> and legacy <strong>2025-11-25</strong> over both stdio and Streamable HTTP. Use a local client and a game build with MCP access. Live acceptance with a real Steam build and a separate Chrome board is pending.</p>
-<p>Keep the broker on loopback and your pairing token private. Hosted assistants cannot reach it directly.</p></section><section id="start"><small>Source quickstart</small><h2>Start the local broker</h2>
-<p>With Bun 1.4.5 installed, get the packaged <code>orc-mcp</code> broker from <a href="https://www.npmjs.com/package/@openrollclient/mcp">npm</a>.</p><pre><code>npm install -g @openrollclient/mcp</code></pre><p>Alternatively, build from source.</p><p>Install <a href="https://bun.sh">Bun</a> 1.4.5 and Git. Run these commands in a terminal. The last command prints a private token for your own device.</p>
+<p>Keep the broker on loopback and your pairing token private. Hosted assistants cannot reach it directly.</p></section><section id="start"><small>Quickstart</small><h2>Start the local broker</h2>
+<p>Install <a href="https://bun.sh">Bun</a> 1.4.5. In a dedicated folder, install the broker from the package registry and generate a private pairing token.</p>
+<pre><code>bun add @openrollclient/mcp
+bun run orc-mcp --help
+bun run orc-mcp token</code></pre>
+<p>Set <code>ORC_MCP_TOKEN</code> privately in the broker environment. Start the broker in the same folder and leave it running.</p>
+<pre><code>bun run orc-mcp serve</code></pre>
+<details><summary>Build from source instead</summary>
 <pre><code>git clone https://github.com/OpenRollClient/orc-mcp.git
 cd orc-mcp
 bun install --frozen-lockfile
 bun run build
 bun run build:browser
 bun dist/src/cli.js token</code></pre>
-<p>Set <code>ORC_MCP_TOKEN</code> to that value in the broker environment using your local secret manager. Start the broker and leave it running.</p>
-<pre><code>bun dist/src/cli.js serve</code></pre>
+<p>Set the same environment variable, then start the source build.</p>
+<pre><code>bun dist/src/cli.js serve</code></pre></details>
 <h2 id="connect">Connect your client</h2>
 <div class="buttons"><button data-panel="stdio" aria-pressed="true">stdio</button><button data-panel="http" aria-pressed="false">Streamable HTTP</button></div>
-<div id="stdio"><strong>stdio</strong><p>Use an absolute path to your built CLI. Provide the same token through the client's private environment. Adapt this example to your client's configuration format.</p>
+<div id="stdio"><strong>stdio</strong><p>Replace the folder below with the absolute path where you ran <code>bun add</code>. Supply the same token in the client's private environment.</p>
 <pre><code>{
   "mcpServers": {
     "orc": {
       "command": "bun",
-      "args": ["/absolute/path/orc-mcp/dist/src/cli.js"]
+      "args": ["run", "--cwd", "/absolute/path/to/install-folder", "orc-mcp"]
     }
   }
-}</code></pre></div>
+}</code></pre>
+<p>For a source build, use <code>["/absolute/path/orc-mcp/dist/src/cli.js"]</code> as the arguments instead.</p></div>
 <div id="http"><strong>Streamable HTTP</strong><p>Set your client's Streamable HTTP URL below. Configure bearer authentication using the same token in the client's secret settings.</p><pre><code>http://127.0.0.1:23176/mcp</code></pre></div>
 <h2 id="pair">Pair a game</h2>
-<p>Open <strong>Settings → Advanced Extra → MCP access</strong> in a compatible game.</p><dl><dt>Steam</dt><dd>Enter the broker token in the game and enable MCP access.</dd><dt>Chrome</dt><dd>Load <code>browser-dist</code> as an unpacked extension. Enable MCP access in the ORC tab, then enter the token in the extension popup and select <strong>Pair this tab</strong>.</dd></dl>
+<p>Open <strong>Settings → Advanced Extra → MCP access</strong> in a compatible game.</p><dl><dt>Steam</dt><dd>Enter the broker token in the game and enable MCP access.</dd><dt>Chrome</dt><dd>From the installation folder, print the extension path with Bun.<pre><code>bun -e "console.log(Bun.fileURLToPath(new URL('../../browser-dist/', import.meta.resolve('@openrollclient/mcp'))))"</code></pre>Load that folder as an unpacked extension. For a source build, load <code>browser-dist</code>. Enable MCP access in the ORC tab, then enter the token in the extension popup and select <strong>Pair this tab</strong>.</dd></dl>
 <h2 id="roll">Try one roll</h2><blockquote>List my paired games. Ask which one to use, show its board, then propose /roll 1d20 and wait for my confirmation.</blockquote>
 <p>Check the board and approve the proposal in the game. If you change boards, select the target again.</p></section>
 <section id="tools"><small>TOOL REFERENCE</small><h2>Six tools and two Chrome options</h2>
