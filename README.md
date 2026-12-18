@@ -59,3 +59,9 @@ bun pm pack
 ```
 
 Packing builds the CLI, typed broker entry point, and production Chrome extension. Steam ships its bridge with the game.
+
+### Release parity
+
+Run `bun verify-release.mjs --candidate` before publishing and `bun run verify:release` against the published version. The candidate check also runs through prepublishOnly. Both commands require Bun 1.4.5 and tar. If generated output exists, rebuild both the broker and extension before retrying a drift failure.
+
+The gate compares clean output with the installed archive, checks the file list and extension origin, and runs the installed broker over HTTP and stdio using two simulated game targets. The registry check also verifies SHA-512. Record real game pairing separately using [live acceptance](tests/e2e/README.md).

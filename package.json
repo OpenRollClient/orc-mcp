@@ -28,6 +28,8 @@
   },
   "scripts": {
     "build": "bun run --bun tsc -p tsconfig.json",
+    "verify:release": "bun verify-release.mjs",
+    "prepublishOnly": "bun verify-release.mjs --candidate",
     "prepack": "bun run build && bun run build:browser",
     "typecheck": "bun run --bun tsc -p tsconfig.json --noEmit",
     "test": "bun test",
